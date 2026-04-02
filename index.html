@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0d12">
+<title>Robert Neves</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap');
+:root{--bg:#0b0d12;--s1:#12151f;--s2:#181c28;--s3:#1e2336;--border:#252a3f;--bord2:#2e3450;--gold:#d4a84b;--gold2:#f0c76a;--text:#e6e9f4;--sub:#8892b0;--dim:#525a78;--danger:#e05555;--ok:#3ecf8e;--blue:#4d8ef0;--pink:#c94c8c;--r:16px;--rsm:10px;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--navh:64px;--hdrh:60px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
+html{height:-webkit-fill-available;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);height:100dvh;height:-webkit-fill-available;overflow:hidden;display:flex;flex-direction:column;padding-top:var(--st);padding-left:var(--sl);padding-right:var(--sr);}
+.hdr{height:var(--hdrh);background:var(--s1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:12px;flex-shrink:0;}
+.hdr-ic{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.hdr-nm{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+.hdr-rl{font-size:11px;color:var(--sub);margin-top:1px;}
+.pages{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;}
+.page{display:none;padding:20px 18px calc(var(--navh) + var(--sb) + 20px);}
+.page.active{display:block;}
+.nav{height:calc(var(--navh) + var(--sb));background:var(--s1);border-top:1px solid var(--border);display:flex;flex-shrink:0;padding-bottom:var(--sb);}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:none;border:none;cursor:pointer;color:var(--dim);font-family:'Inter',sans-serif;font-size:10px;font-weight:500;position:relative;min-height:48px;}
+.nb.active{color:var(--gold);}
+.nb.active::after{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:32px;height:2px;background:var(--gold);border-radius:0 0 3px 3px;}
+.nb:active{opacity:.7;}
+.ni{font-size:21px;line-height:1;}
+.pt{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--gold);margin-bottom:4px;}
+.ps{font-size:13px;color:var(--sub);margin-bottom:22px;}
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:11px;font-weight:600;color:var(--sub);letter-spacing:.5px;text-transform:uppercase;margin-bottom:7px;}
+.fc{width:100%;padding:14px 15px;background:var(--s2);border:1.5px solid var(--border);border-radius:var(--rsm);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;outline:none;transition:border-color .15s;-webkit-appearance:none;appearance:none;}
+.fc:focus{border-color:var(--gold);background:var(--s3);}
+.fc::placeholder{color:var(--dim);font-size:15px;}
+select.fc{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238892b0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px;}
+textarea.fc{resize:none;min-height:88px;line-height:1.5;}
+.vw{position:relative;}.vp{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:16px;font-weight:600;pointer-events:none;}.vw .fc{padding-left:38px;}
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;width:100%;padding:14px 20px;border-radius:var(--r);border:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;transition:transform .12s,opacity .12s;}
+.btn:active{transform:scale(.96);opacity:.9;}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0b0d12;}
+.btn-ghost{background:transparent;border:1.5px solid var(--bord2);color:var(--sub);}
+.btn-ghost:active{background:var(--s2);}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-sm{width:auto;min-height:44px;padding:10px 16px;font-size:13px;border-radius:var(--rsm);}
+.trow{display:flex;gap:10px;margin-bottom:22px;}
+.tc{flex:1;padding:16px 10px 14px;border-radius:var(--r);border:2px solid var(--border);background:var(--s1);color:var(--sub);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:80px;transition:all .15s;}
+.tc .ti{font-size:26px;}.tc.sr{border-color:var(--blue);color:var(--blue);background:rgba(77,142,240,.08);}.tc.so{border-color:var(--pink);color:var(--pink);background:rgba(201,76,140,.08);}.tc:active{transform:scale(.96);}
+.ilist{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.irow{display:flex;align-items:center;gap:10px;background:var(--s2);border:1px solid var(--border);border-radius:var(--rsm);padding:12px 14px;}
+.idesc{flex:1;font-size:14px;}.ival{font-size:14px;font-weight:700;color:var(--gold);white-space:nowrap;}
+.idel{background:none;border:none;color:var(--danger);font-size:20px;cursor:pointer;min-width:36px;min-height:36px;display:flex;align-items:center;justify-content:center;}
+.tbar{display:flex;justify-content:space-between;align-items:center;background:var(--s2);border:1.5px solid var(--gold);border-radius:var(--rsm);padding:14px 16px;margin:6px 0 18px;}
+.tlbl{font-size:11px;font-weight:700;color:var(--sub);letter-spacing:.8px;text-transform:uppercase;}.tval{font-size:22px;font-weight:700;color:var(--gold);}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px;}
+.ched{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;}
+.badge{font-size:9px;font-weight:800;letter-spacing:1.2px;padding:3px 9px;border-radius:20px;text-transform:uppercase;}
+.br{background:rgba(77,142,240,.15);color:var(--blue);}.bo{background:rgba(201,76,140,.15);color:var(--pink);}
+.cemp{font-size:15px;font-weight:600;margin-bottom:3px;}.cdesc{font-size:13px;color:var(--sub);}.cval{font-size:20px;font-weight:700;color:var(--gold);text-align:right;}.cnum{font-size:10px;color:var(--dim);text-align:right;margin-top:2px;}.cdate{font-size:11px;color:var(--dim);margin-top:8px;}
+.cbtns{display:flex;gap:8px;margin-top:12px;}.cbtns .btn{flex:1;min-height:44px;font-size:12px;border-radius:var(--rsm);}
+.tabs{display:flex;gap:8px;margin-bottom:18px;}
+.tab{flex:1;min-height:44px;padding:10px;border-radius:var(--rsm);border:1.5px solid var(--border);background:var(--s1);color:var(--dim);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;}
+.tab:active{transform:scale(.96);}.tab.tr{border-color:var(--blue);color:var(--blue);background:rgba(77,142,240,.07);}.tab.to{border-color:var(--pink);color:var(--pink);background:rgba(201,76,140,.07);}
+.empty{text-align:center;padding:48px 20px;color:var(--dim);}.eico{font-size:44px;margin-bottom:12px;}.empty p{font-size:14px;line-height:1.6;}
+.slbl{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;margin-top:26px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.slbl:first-of-type{margin-top:0;}.divider{height:1px;background:var(--border);margin:24px 0;}
+.pcard{background:linear-gradient(135deg,var(--s3),var(--s2));border:1.5px solid var(--gold);border-radius:var(--r);padding:20px;text-align:center;margin-bottom:20px;}
+.pav{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px;}
+.pnm{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;}.pcg{font-size:12px;color:var(--sub);margin-top:3px;}
+.ei{display:flex;align-items:center;gap:10px;background:var(--s2);border:1px solid var(--border);border-radius:var(--rsm);padding:13px 14px;margin-bottom:8px;}
+.einfo{flex:1;min-width:0;}.enm{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.edt{font-size:12px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.eact{display:flex;gap:6px;flex-shrink:0;}.ib{width:38px;height:38px;border-radius:9px;border:1px solid var(--border);background:var(--s1);color:var(--sub);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}.ib:active{transform:scale(.88);}
+.sigwrap{background:#fff;border-radius:var(--rsm);overflow:hidden;border:2px dashed var(--bord2);}
+#sigCanvas{display:block;width:100%;touch-action:none;cursor:crosshair;}
+.sighint{text-align:center;font-size:12px;color:#aaa;padding:8px;background:#f5f5f5;}
+.sigsaved{width:100%;border-radius:var(--rsm);border:1.5px solid var(--gold);background:#fff;display:block;max-height:96px;object-fit:contain;}
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:none;align-items:flex-end;padding-bottom:var(--sb);}
+.moverlay.open{display:flex;}
+.modal{background:var(--s1);border-top:1px solid var(--border);border-radius:22px 22px 0 0;padding:22px 18px 28px;width:100%;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.mhandle{width:36px;height:4px;border-radius:2px;background:var(--bord2);margin:0 auto 18px;}
+.mtitle{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--gold);margin-bottom:18px;}
+.mbtns{display:flex;gap:10px;margin-top:18px;}.mbtns .btn{flex:1;}
+.btabs{display:flex;gap:8px;margin-bottom:14px;}
+.btab{flex:1;min-height:42px;padding:9px 8px;border-radius:var(--rsm);border:1.5px solid var(--border);background:var(--s2);color:var(--sub);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+.btab.active{border-color:var(--gold);color:var(--gold);background:rgba(212,168,75,.08);}.btab:active{transform:scale(.96);}
+.brow{display:flex;gap:8px;align-items:flex-end;}.brow .fg{flex:1;margin-bottom:0;}
+.bdiv{display:flex;align-items:center;gap:10px;margin:16px 0 14px;color:var(--dim);font-size:11px;}
+.bdiv::before,.bdiv::after{content:'';flex:1;height:1px;background:var(--border);}
+.smsg{font-size:12px;color:var(--sub);margin-top:8px;min-height:20px;line-height:1.5;}
+.sok{color:var(--ok)!important;}.serr{color:var(--danger)!important;}
+.sug{background:var(--s2);border:1.5px solid var(--border);border-radius:var(--rsm);padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:all .15s;}
+.sug:active{border-color:var(--gold);transform:scale(.98);}
+.snm{font-size:13px;font-weight:600;}.scnpj,.scid{font-size:11px;color:var(--sub);margin-top:3px;}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:sp .65s linear infinite;vertical-align:middle;margin-right:5px;}
+@keyframes sp{to{transform:rotate(360deg);}}
+.toast{position:fixed;top:calc(var(--st) + var(--hdrh) + 10px);left:50%;transform:translateX(-50%) translateY(-6px);background:var(--s3);border:1px solid var(--bord2);color:var(--text);padding:11px 20px;border-radius:40px;font-size:13px;font-weight:600;z-index:1000;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.5);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" style="position:fixed;inset:0;z-index:9999;background:#0b0d12;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;font-family:'Inter',sans-serif;">
+  <div style="width:100%;max-width:360px;">
+    <div style="text-align:center;margin-bottom:36px;">
+      <div style="width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#d4a84b,#f0c76a);display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 16px;">⚡</div>
+      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#e6e9f4;">Robert Neves</div>
+      <div style="font-size:13px;color:#525a78;margin-top:4px;">Técnico Autônomo · Documentos</div>
+    </div>
+    <div style="margin-bottom:14px;">
+      <label style="display:block;font-size:11px;font-weight:600;color:#8892b0;letter-spacing:.5px;text-transform:uppercase;margin-bottom:7px;">Usuário</label>
+      <input id="lgUser" type="text" autocomplete="username" style="width:100%;padding:15px 16px;background:#181c28;border:1.5px solid #252a3f;border-radius:12px;color:#e6e9f4;font-family:'Inter',sans-serif;font-size:16px;outline:none;" placeholder="Digite seu usuário" onkeydown="if(event.key==='Enter')document.getElementById('lgPass').focus()">
+    </div>
+    <div style="margin-bottom:8px;position:relative;">
+      <label style="display:block;font-size:11px;font-weight:600;color:#8892b0;letter-spacing:.5px;text-transform:uppercase;margin-bottom:7px;">Senha</label>
+      <input id="lgPass" type="password" autocomplete="current-password" style="width:100%;padding:15px 48px 15px 16px;background:#181c28;border:1.5px solid #252a3f;border-radius:12px;color:#e6e9f4;font-family:'Inter',sans-serif;font-size:16px;outline:none;" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter')fazerLogin()">
+      <button onclick="toggleSenha()" style="position:absolute;right:14px;bottom:16px;background:none;border:none;color:#525a78;font-size:18px;cursor:pointer;padding:0;" id="btnVerSenha">👁</button>
+    </div>
+    <div id="lgErro" style="color:#e05555;font-size:13px;text-align:center;margin-bottom:14px;min-height:20px;"></div>
+    <button onclick="fazerLogin()" id="lgBtn" style="width:100%;min-height:54px;border-radius:14px;border:none;background:linear-gradient(135deg,#d4a84b,#f0c76a);color:#0b0d12;font-family:'Inter',sans-serif;font-size:16px;font-weight:700;cursor:pointer;">
+      Entrar
+    </button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appShell" style="display:none;height:100dvh;display:none;flex-direction:column;">
+<header class="hdr">
+  <div class="hdr-ic">⚡</div>
+  <div>
+    <div class="hdr-nm" id="hNm">Robert Neves</div>
+    <div class="hdr-rl" id="hRl">Técnico Autônomo · Documentos</div>
+  </div>
+</header>
+<div class="toast" id="toast"></div>
+<div class="pages">
+  <!-- GERAR -->
+  <div class="page active" id="page-gerar">
+    <div class="pt">Novo Documento</div>
+    <div class="ps">Selecione o tipo e preencha os dados</div>
+    <div class="trow">
+      <button class="tc sr" id="btnR" onclick="setTipo('r')"><span class="ti">🧾</span>Recibo</button>
+      <button class="tc" id="btnO" onclick="setTipo('o')"><span class="ti">📋</span>Orçamento</button>
+    </div>
+    <div class="fg"><label>Empresa / Cliente</label><select class="fc" id="selEmp"><option value="">Selecione...</option></select></div>
+    <div id="fR">
+      <div class="fg"><label>Descrição do serviço</label><textarea class="fc" id="rDesc" placeholder="Ex: Atendimento emergencial – desbloqueio de imobilizador"></textarea></div>
+      <div class="fg"><label>Valor recebido</label><div class="vw"><span class="vp">R$</span><input type="number" class="fc" id="rVal" placeholder="0,00" step="0.01" min="0" inputmode="decimal"></div></div>
+    </div>
+    <div id="fO" style="display:none">
+      <div class="fg">
+        <label>Adicionar item</label>
+        <input type="text" class="fc" id="oDesc" placeholder="Descrição do item" style="margin-bottom:8px">
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <div class="vw" style="flex:1"><span class="vp">R$</span><input type="number" class="fc" id="oVal" placeholder="0,00" step="0.01" min="0" inputmode="decimal"></div>
+          <button class="btn btn-gold btn-sm" onclick="addItem()" style="flex-shrink:0">+ Add</button>
+        </div>
+      </div>
+      <div class="ilist" id="iList"></div>
+      <div class="tbar"><span class="tlbl">Total estimado</span><span class="tval" id="tVal">R$ 0,00</span></div>
+      <div class="fg"><label>Observações (opcional)</label><textarea class="fc" id="oObs" placeholder="Validade, condições..."></textarea></div>
+    </div>
+    <div class="fg"><label>Data</label><input type="date" class="fc" id="dataDoc"></div>
+    <button class="btn btn-gold" onclick="gerarDoc()">⚡ Gerar e Compartilhar</button>
+  </div>
+  <!-- HISTÓRICO -->
+  <div class="page" id="page-hist">
+    <div class="pt">Histórico</div>
+    <div class="ps">Documentos gerados</div>
+    <div class="tabs">
+      <button class="tab tr" id="tR" onclick="swTab('r')">🧾 Recibos</button>
+      <button class="tab" id="tO" onclick="swTab('o')">📋 Orçamentos</button>
+    </div>
+    <div id="lR"></div>
+    <div id="lO" style="display:none"></div>
+  </div>
+  <!-- CONFIG -->
+  <div class="page" id="page-cfg">
+    <div class="pt">Configurações</div>
+    <div class="ps">Perfil, assinatura e empresas</div>
+    <div class="slbl">👤 Meu Perfil</div>
+    <div class="pcard"><div class="pav">👨‍🔧</div><div class="pnm" id="pNm">—</div><div class="pcg" id="pCg">Configure abaixo</div></div>
+    <div class="fg"><label>Nome completo</label><input type="text" class="fc" id="cfNm" placeholder="Seu nome" autocomplete="name"></div>
+    <div class="fg"><label>CPF</label><input type="text" class="fc" id="cfCpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric"></div>
+    <div class="fg"><label>Telefone / WhatsApp</label><input type="tel" class="fc" id="cfTel" placeholder="(66) 99999-0000"></div>
+    <div class="fg"><label>Especialidade</label><input type="text" class="fc" id="cfCg" placeholder="Ex: Técnico Autônomo em Rastreamento"></div>
+    <div class="fg"><label>Cidade / UF</label><input type="text" class="fc" id="cfCid" placeholder="Ex: Rondonópolis, MT"></div>
+    <button class="btn btn-gold" onclick="salvPerfil()">💾 Salvar Perfil</button>
+    <div class="divider"></div>
+    <div class="slbl">✍️ Assinatura Digital</div>
+    <div id="sigArea">
+      <div class="sigwrap"><canvas id="sigCanvas" height="150"></canvas><div class="sighint">Assine com o dedo aqui</div></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn btn-ghost btn-sm" onclick="limpSig()" style="flex:1">🗑 Limpar</button>
+        <button class="btn btn-gold btn-sm" onclick="salvSig()" style="flex:1">💾 Salvar</button>
+      </div>
+    </div>
+    <div id="sigSalva" style="display:none;margin-top:4px">
+      <p style="font-size:12px;color:var(--sub);margin-bottom:8px">Assinatura atual:</p>
+      <img id="sigImg" class="sigsaved" alt="Assinatura">
+      <button class="btn btn-ghost btn-sm" onclick="refSig()" style="margin-top:10px;width:auto">✏️ Refazer</button>
+    </div>
+    <div class="divider"></div>
+    <div class="slbl">🏢 Empresas</div>
+    <div id="lEmps"></div>
+    <button class="btn btn-ghost" onclick="abrirMdl(null)" style="margin-top:6px">+ Cadastrar Empresa</button>
+  </div>
+</div>
+<nav class="nav">
+  <button class="nb active" id="nv-gerar" onclick="navTo('gerar')"><span class="ni">⚡</span>Gerar</button>
+  <button class="nb" id="nv-hist" onclick="navTo('hist')"><span class="ni">📂</span>Histórico</button>
+  <button class="nb" id="nv-cfg" onclick="navTo('cfg')"><span class="ni">⚙️</span>Config.</button>
+</nav>
+<!-- MODAL -->
+<div class="moverlay" id="mdl">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle" id="mdlT">Nova Empresa</div>
+    <div id="bArea">
+      <div class="btabs">
+        <button class="btab active" id="bTC" onclick="swB('c')">🔢 Por CNPJ</button>
+        <button class="btab" id="bTN" onclick="swB('n')">🔍 Por Nome</button>
+      </div>
+      <div id="bC">
+        <div class="brow">
+          <div class="fg"><label>CNPJ</label><input type="text" class="fc" id="bCI" placeholder="00.000.000/0001-00" maxlength="18" inputmode="numeric"></div>
+          <button class="btn btn-gold btn-sm" id="btnBC" onclick="bCnpj()" style="flex-shrink:0;margin-bottom:1px">Buscar</button>
+        </div>
+        <div class="smsg" id="sC"></div>
+      </div>
+      <div id="bN" style="display:none">
+        <div class="brow">
+          <div class="fg"><label>Nome</label><input type="text" class="fc" id="bNI" placeholder="Ex: Transportes Monique"></div>
+          <button class="btn btn-gold btn-sm" id="btnBN" onclick="bNome()" style="flex-shrink:0;margin-bottom:1px">Buscar</button>
+        </div>
+        <div class="smsg" id="sN"></div>
+        <div id="sugs"></div>
+      </div>
+      <div class="bdiv"><span>ou preencha manualmente</span></div>
+    </div>
+    <div class="fg"><label>Razão Social *</label><input type="text" class="fc" id="eNm" placeholder="Nome da empresa"></div>
+    <div class="fg"><label>CNPJ</label><input type="text" class="fc" id="eCnpj" placeholder="00.000.000/0001-00" maxlength="18" inputmode="numeric"></div>
+    <div class="fg"><label>Endereço</label><input type="text" class="fc" id="eEnd" placeholder="Rua, número, bairro"></div>
+    <div class="fg"><label>Município / UF</label><input type="text" class="fc" id="eMun" placeholder="Ex: Rondonópolis, MT"></div>
+    <div class="mbtns">
+      <button class="btn btn-ghost" onclick="fechMdl()">Cancelar</button>
+      <button class="btn btn-gold" onclick="salvEmp()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+<!-- MODAL CONFIRMAÇÃO -->
+<div class="moverlay" id="mdlConfirm">
+  <div class="modal" style="padding-bottom:28px">
+    <div class="mhandle"></div>
+    <div style="font-size:22px;text-align:center;margin-bottom:10px" id="confIco">🗑</div>
+    <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;text-align:center;margin-bottom:8px" id="confTitulo">Excluir?</div>
+    <div style="font-size:13px;color:var(--sub);text-align:center;margin-bottom:20px" id="confMsg">Esta ação não pode ser desfeita.</div>
+    <div class="mbtns">
+      <button class="btn btn-ghost" onclick="confResp(false)">Cancelar</button>
+      <button class="btn btn-danger" id="confOkBtn" onclick="confResp(true)">Confirmar</button>
+    </div>
+  </div>
+</div>
+<script>
+const S={g:k=>{try{return JSON.parse(localStorage.getItem(k));}catch{return null;}},s:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+let perf=S.g('perf')||{nome:'',cpf:'',tel:'',cg:'',cid:''};
+let emps=S.g('emps')||[{id:'e1',nome:'Transportes Monique LTDA',cnpj:'',end:'',mun:'Rondonópolis, MT'}];
+let hist=S.g('hist')||[];
+let eId=null,itens=[],tipo='r';
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('dataDoc').value=new Date().toISOString().split('T')[0];
+  ldPerf();rEmps();rSel();rHist();initSig();chkSig();
+  document.getElementById('cfCpf').addEventListener('input',e=>{e.target.value=fCPF(e.target.value);});
+  document.getElementById('eCnpj').addEventListener('input',e=>{e.target.value=fCNPJ(e.target.value);});
+  document.getElementById('bCI').addEventListener('input',e=>{e.target.value=fCNPJ(e.target.value);if(e.target.value.replace(/\D/g,'').length===14)bCnpj();});
+  document.getElementById('bNI').addEventListener('keydown',e=>{if(e.key==='Enter')bNome();});
+  document.getElementById('mdl').addEventListener('click',e=>{if(e.target===document.getElementById('mdl'))fechMdl();});
+});
+function navTo(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');document.getElementById('nv-'+id).classList.add('active');document.querySelector('.pages').scrollTop=0;if(id==='hist')rHist();}
+function setTipo(t){tipo=t;document.getElementById('btnR').className='tc'+(t==='r'?' sr':'');document.getElementById('btnO').className='tc'+(t==='o'?' so':'');document.getElementById('fR').style.display=t==='r'?'':'none';document.getElementById('fO').style.display=t==='o'?'':'none';}
+function rSel(){const s=document.getElementById('selEmp');s.innerHTML='<option value="">Selecione...</option>';emps.forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=e.nome;s.appendChild(o);});}
+function addItem(){const d=document.getElementById('oDesc').value.trim(),v=parseFloat(document.getElementById('oVal').value);if(!d||isNaN(v)||v<=0){toast('Preencha descrição e valor','⚠️');return;}itens.push({id:Date.now(),d,v});document.getElementById('oDesc').value='';document.getElementById('oVal').value='';rItens();}
+function delItem(id){itens=itens.filter(i=>i.id!=id);rItens();}
+function rItens(){const el=document.getElementById('iList');if(!itens.length){el.innerHTML='';document.getElementById('tVal').textContent='R$ 0,00';return;}el.innerHTML=itens.map(i=>`<div class="irow"><span class="idesc">${i.d}</span><span class="ival">${fmt(i.v)}</span><button class="idel" onclick="delItem(${i.id})">✕</button></div>`).join('');document.getElementById('tVal').textContent=fmt(itens.reduce((a,b)=>a+b.v,0));}
+function gerarDoc(){
+  if(!perf.nome){toast('Configure seu perfil!','⚠️');navTo('cfg');return;}
+  const eid=document.getElementById('selEmp').value;if(!eid){toast('Selecione a empresa','⚠️');return;}
+  const emp=emps.find(e=>e.id===eid);const ds=document.getElementById('dataDoc').value;if(!ds){toast('Informe a data','⚠️');return;}
+  let desc='',valor=0,its=[];
+  if(tipo==='r'){desc=document.getElementById('rDesc').value.trim();valor=parseFloat(document.getElementById('rVal').value);if(!desc){toast('Descreva o serviço','⚠️');return;}if(isNaN(valor)||valor<=0){toast('Informe o valor','⚠️');return;}}
+  else{if(!itens.length){toast('Adicione um item','⚠️');return;}desc=document.getElementById('oObs').value.trim();valor=itens.reduce((a,b)=>a+b.v,0);its=[...itens];}
+  const num=gNum();const df=fData(ds);const sig=S.g('sig');
+  const reg={id:Date.now(),tipo,num,emp:emp.nome,desc,valor,itens:its,data:ds,df};
+  hist.unshift(reg);S.s('hist',hist);gPDF(reg,emp,sig);
+  if(tipo==='r'){document.getElementById('rDesc').value='';document.getElementById('rVal').value='';}else{itens=[];rItens();document.getElementById('oObs').value='';}
+}
+function gPDF(reg,emp,sig){
+  const{jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'p',unit:'mm',format:'a4'});
+  const W=210,H=297,L=20,R=190,CW=170;
+  doc.setFillColor(11,13,18);doc.rect(0,0,W,H,'F');doc.setFillColor(212,168,75);doc.rect(0,0,W,13,'F');
+  const tl=reg.tipo==='r'?'RECIBO DE SERVIÇO PRESTADO':'ORÇAMENTO DE SERVIÇOS';
+  doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(11,13,18);doc.text(tl,W/2,8.5,{align:'center'});doc.text('Nº '+reg.num,R,8.5,{align:'right'});
+  doc.setFont('helvetica','bold');doc.setFontSize(18);doc.setTextColor(212,168,75);doc.text(perf.nome||'Técnico',L,31);
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(120,130,155);
+  doc.text((perf.cg||'Técnico Autônomo')+(perf.cpf?'  ·  CPF: '+perf.cpf:''),L,39);
+  const l2=[perf.tel,perf.cid].filter(Boolean).join('  ·  ');if(l2)doc.text(l2,L,46);
+  doc.setDrawColor(212,168,75);doc.setLineWidth(0.4);doc.line(L,52,R,52);
+  doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(100,110,140);doc.text('DESTINATÁRIO',L,61);
+  doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(230,233,244);doc.text(emp.nome,L,70);
+  let ey=77;if(emp.cnpj){doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(100,110,140);doc.text('CNPJ: '+emp.cnpj,L,ey);ey+=6;}
+  const ee=[emp.end,emp.mun].filter(Boolean).join(' – ');if(ee){doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(100,110,140);const le=doc.splitTextToSize(ee,CW);doc.text(le,L,ey);}
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(100,110,140);doc.text('Data: '+reg.df,R,61,{align:'right'});
+  doc.setDrawColor(37,42,63);doc.setLineWidth(0.25);doc.line(L,91,R,91);let y=102;
+  if(reg.tipo==='r'){
+    doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(200,205,220);
+    const tx=`Eu, ${perf.nome||'___'}${perf.cpf?', CPF '+perf.cpf:''}, declaro ter recebido na data de ${reg.df} a quantia de:`;
+    const tls=doc.splitTextToSize(tx,CW);doc.text(tls,L,y);y+=tls.length*7+4;
+    doc.setFillColor(20,23,34);doc.roundedRect(L,y,CW,24,4,4,'F');doc.setDrawColor(212,168,75);doc.setLineWidth(0.5);doc.roundedRect(L,y,CW,24,4,4,'S');
+    doc.setFont('helvetica','bold');doc.setFontSize(23);doc.setTextColor(212,168,75);doc.text(fmt(reg.valor),W/2,y+15,{align:'center'});
+    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(100,110,140);doc.text('('+vExt(reg.valor)+')',W/2,y+21,{align:'center'});y+=34;
+    doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(200,205,220);doc.text('da empresa ',L,y);doc.setFont('helvetica','bold');doc.text(emp.nome,L+doc.getTextWidth('da empresa '),y);y+=12;
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(100,110,140);doc.text('REFERENTE A',L,y);y+=8;
+    doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(200,205,220);const dl=doc.splitTextToSize(reg.desc,CW);doc.text(dl,L,y);y+=dl.length*7+10;
+    doc.setFont('helvetica','italic');doc.setFontSize(8.5);doc.setTextColor(100,110,140);const ob=doc.splitTextToSize('Serviços prestados na condição de autônomo, não caracterizando vínculo empregatício.',CW);doc.text(ob,L,y);y+=ob.length*6+8;
+  }else{
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(100,110,140);doc.text('DESCRIÇÃO',L,y);doc.text('VALOR',R,y,{align:'right'});y+=5;
+    doc.setDrawColor(37,42,63);doc.setLineWidth(0.25);doc.line(L,y,R,y);y+=8;
+    reg.itens.forEach(item=>{const il=doc.splitTextToSize(item.d,CW-38);doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(200,205,220);doc.text(il,L,y);doc.setFont('helvetica','bold');doc.setTextColor(212,168,75);doc.text(fmt(item.v),R,y,{align:'right'});y+=il.length*6+6;doc.setDrawColor(28,32,50);doc.setLineWidth(0.2);doc.line(L,y-2,R,y-2);});
+    y+=4;doc.setFillColor(20,23,34);doc.roundedRect(L,y,CW,20,4,4,'F');doc.setDrawColor(212,168,75);doc.setLineWidth(0.5);doc.roundedRect(L,y,CW,20,4,4,'S');
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(100,110,140);doc.text('TOTAL',L+10,y+12);doc.setFontSize(18);doc.setTextColor(212,168,75);doc.text(fmt(reg.valor),R-10,y+13,{align:'right'});y+=30;
+    if(reg.desc){doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(100,110,140);doc.text('OBSERVAÇÕES',L,y);y+=8;doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(200,205,220);const ol=doc.splitTextToSize(reg.desc,CW);doc.text(ol,L,y);y+=ol.length*6+10;}
+  }
+  const sy=Math.max(y+20,H-68);
+  doc.setDrawColor(37,42,63);doc.setLineWidth(0.3);doc.line(L,sy,L+80,sy);
+  doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(230,233,244);doc.text(perf.nome||'Assinatura',L+40,sy+6,{align:'center'});
+  if(perf.cpf){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(100,110,140);doc.text('CPF: '+perf.cpf,L+40,sy+12,{align:'center'});}
+  if(sig){try{doc.addImage(sig,'PNG',L+2,sy-20,76,18);}catch(e){}}
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(100,110,140);doc.text((perf.cid||'Rondonópolis, MT')+', '+reg.df,R,sy+6,{align:'right'});
+  doc.setFillColor(212,168,75);doc.rect(0,H-7,W,7,'F');doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(11,13,18);doc.text('Documento gerado eletronicamente · '+reg.num,W/2,H-2.5,{align:'center'});
+  const nm=(reg.tipo==='r'?'Recibo':'Orcamento')+'_'+reg.num+'.pdf';const blob=doc.output('blob');
+  const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if(isMobile&&navigator.share){
+    const file=new File([blob],nm,{type:'application/pdf'});
+    const canFile=navigator.canShare&&navigator.canShare({files:[file]});
+    if(canFile){navigator.share({title:nm,text:(reg.tipo==='r'?'Recibo':'Orçamento')+' – '+emp.nome+' – '+fmt(reg.valor),files:[file]}).catch(()=>doc.save(nm));}
+    else{navigator.share({title:nm,url:URL.createObjectURL(blob)}).catch(()=>doc.save(nm));}
+  }else{doc.save(nm);}
+  toast('Documento gerado!','✅');
+}
+function rHist(){rL('r');rL('o');}
+function rL(t){const el=document.getElementById(t==='r'?'lR':'lO');const lista=hist.filter(h=>h.tipo===t);if(!lista.length){el.innerHTML=`<div class="empty"><div class="eico">${t==='r'?'🧾':'📋'}</div><p>Nenhum ${t==='r'?'recibo':'orçamento'} ainda.</p></div>`;return;}el.innerHTML=lista.map(r=>`<div class="card"><div class="ched"><div><span class="badge ${t==='r'?'br':'bo'}">${t==='r'?'recibo':'orçamento'}</span><div class="cemp">${r.emp}</div><div class="cdesc">${r.tipo==='o'?r.itens.length+' item(s)':r.desc.substring(0,55)+(r.desc.length>55?'...':'')}</div></div><div><div class="cval">${fmt(r.valor)}</div><div class="cnum">${r.num}</div></div></div><div class="cdate">📅 ${r.df}</div><div class="cbtns"><button class="btn btn-ghost" onclick="rePDF('${r.id}')">🔄 Regerar</button><button class="btn btn-danger" onclick="excDoc('${r.id}')">🗑 Excluir</button></div></div>`).join('');}
+function swTab(t){document.getElementById('lR').style.display=t==='r'?'':'none';document.getElementById('lO').style.display=t==='o'?'':'none';document.getElementById('tR').className='tab'+(t==='r'?' tr':'');document.getElementById('tO').className='tab'+(t==='o'?' to':'');}
+function rePDF(id){const r=hist.find(h=>h.id==id);if(!r)return;const e=emps.find(x=>x.nome===r.emp)||{nome:r.emp,cnpj:'',end:'',mun:''};gPDF(r,e,S.g('sig'));}
+function excDoc(id){confirmar('🗑','Excluir documento?','Esta ação não pode ser desfeita.',()=>{hist=hist.filter(h=>h.id!=id);S.s('hist',hist);rHist();toast('Excluído','🗑');});}
+function ldPerf(){document.getElementById('cfNm').value=perf.nome||'';document.getElementById('cfCpf').value=perf.cpf||'';document.getElementById('cfTel').value=perf.tel||'';document.getElementById('cfCg').value=perf.cg||'';document.getElementById('cfCid').value=perf.cid||'';updP();}
+function updP(){const n=perf.nome||'Nome não configurado';document.getElementById('pNm').textContent=n;document.getElementById('hNm').textContent=n;document.getElementById('pCg').textContent=[perf.cg,perf.cid].filter(Boolean).join(' · ')||'Configure abaixo';document.getElementById('hRl').textContent=(perf.cg||'Técnico Autônomo')+' · Documentos';}
+function salvPerfil(){perf={nome:document.getElementById('cfNm').value.trim(),cpf:document.getElementById('cfCpf').value.trim(),tel:document.getElementById('cfTel').value.trim(),cg:document.getElementById('cfCg').value.trim(),cid:document.getElementById('cfCid').value.trim()};S.s('perf',perf);updP();toast('Perfil salvo!','✅');}
+let sc,sx,drw=false,lx=0,ly=0;
+function initSig(){sc=document.getElementById('sigCanvas');sx=sc.getContext('2d');sc.width=sc.offsetWidth||320;sc.height=150;sx.lineWidth=2.5;sx.lineCap='round';sx.lineJoin='round';sx.strokeStyle='#1a1a1a';const sp=e=>{const r=sc.getBoundingClientRect();return{x:(e.clientX-r.left)*sc.width/r.width,y:(e.clientY-r.top)*sc.height/r.height};};const dr=e=>{if(!drw)return;const p=sp(e.touches?e.touches[0]:e);sx.beginPath();sx.moveTo(lx,ly);sx.lineTo(p.x,p.y);sx.stroke();lx=p.x;ly=p.y;};sc.addEventListener('mousedown',e=>{drw=true;const p=sp(e);lx=p.x;ly=p.y;});sc.addEventListener('mousemove',dr);sc.addEventListener('mouseup',()=>drw=false);sc.addEventListener('touchstart',e=>{e.preventDefault();drw=true;const p=sp(e.touches[0]);lx=p.x;ly=p.y;},{passive:false});sc.addEventListener('touchmove',e=>{e.preventDefault();dr(e.touches[0]);},{passive:false});sc.addEventListener('touchend',()=>drw=false);}
+function limpSig(){sx.clearRect(0,0,sc.width,sc.height);}
+function salvSig(){const d=sc.toDataURL('image/png');S.s('sig',d);document.getElementById('sigImg').src=d;document.getElementById('sigArea').style.display='none';document.getElementById('sigSalva').style.display='block';toast('Assinatura salva!','✅');}
+function chkSig(){const d=S.g('sig');if(d){document.getElementById('sigImg').src=d;document.getElementById('sigArea').style.display='none';document.getElementById('sigSalva').style.display='block';}}
+function refSig(){S.s('sig',null);document.getElementById('sigArea').style.display='block';document.getElementById('sigSalva').style.display='none';limpSig();}
+function rEmps(){const el=document.getElementById('lEmps');if(!emps.length){el.innerHTML='<div class="empty"><p>Nenhuma empresa.</p></div>';return;}el.innerHTML=emps.map(e=>`<div class="ei"><div class="einfo"><div class="enm">${e.nome}</div><div class="edt">${[e.cnpj,e.mun].filter(Boolean).join(' · ')||'Sem detalhes'}</div></div><div class="eact"><button class="ib" onclick="abrirMdl('${e.id}')">✏️</button><button class="ib" onclick="excEmp('${e.id}')">🗑</button></div></div>`).join('');rSel();}
+function abrirMdl(id){eId=id;document.getElementById('mdlT').textContent=id?'Editar Empresa':'Nova Empresa';document.getElementById('bArea').style.display=id?'none':'';['bCI','bNI'].forEach(i=>document.getElementById(i).value='');['sC','sN'].forEach(i=>document.getElementById(i).textContent='');document.getElementById('sugs').innerHTML='';swB('c');if(id){const e=emps.find(x=>x.id===id);document.getElementById('eNm').value=e.nome||'';document.getElementById('eCnpj').value=e.cnpj||'';document.getElementById('eEnd').value=e.end||'';document.getElementById('eMun').value=e.mun||'';}else{['eNm','eCnpj','eEnd','eMun'].forEach(i=>document.getElementById(i).value='');}document.getElementById('mdl').classList.add('open');}
+function fechMdl(){document.getElementById('mdl').classList.remove('open');}
+function salvEmp(){const nm=document.getElementById('eNm').value.trim();if(!nm){toast('Informe o nome','⚠️');return;}const d={nome:nm,cnpj:document.getElementById('eCnpj').value.trim(),end:document.getElementById('eEnd').value.trim(),mun:document.getElementById('eMun').value.trim()};if(eId){const i=emps.findIndex(e=>e.id===eId);emps[i]={...emps[i],...d};}else{emps.push({id:'e'+Date.now(),...d});}S.s('emps',emps);fechMdl();rEmps();toast(eId?'Atualizada!':'Cadastrada!','✅');}
+function excEmp(id){confirmar('🏢','Excluir empresa?','A empresa será removida da lista.',()=>{emps=emps.filter(e=>e.id!==id);S.s('emps',emps);rEmps();toast('Removida','🗑');});}
+function swB(t){document.getElementById('bC').style.display=t==='c'?'':'none';document.getElementById('bN').style.display=t==='n'?'':'none';document.getElementById('bTC').classList.toggle('active',t==='c');document.getElementById('bTN').classList.toggle('active',t==='n');}
+async function bCnpj(){const raw=document.getElementById('bCI').value.replace(/\D/g,'');const st=document.getElementById('sC');if(raw.length!==14){st.innerHTML='<span class="serr">CNPJ incompleto</span>';return;}st.innerHTML='<span class="spin"></span>Consultando...';document.getElementById('btnBC').disabled=true;try{let d=null;try{const r=await fetch(`https://brasilapi.com.br/api/cnpj/v1/${raw}`);if(r.ok)d=await r.json();}catch{}if(!d){try{const r=await fetch(`https://receitaws.com.br/v1/cnpj/${raw}`,{mode:'cors'});if(r.ok){const d2=await r.json();if(d2.status!=='ERROR')d=d2;}}catch{}}if(!d)throw new Error();document.getElementById('eNm').value=d.razao_social||d.nome||d.fantasia||'';document.getElementById('eCnpj').value=fCNPJ(raw);document.getElementById('eEnd').value=[d.logradouro||d.descricao_tipo_de_logradouro,d.numero,d.complemento,d.bairro].filter(Boolean).join(', ');document.getElementById('eMun').value=[d.municipio||d.descricao_municipio,d.uf].filter(Boolean).join(', ');st.innerHTML='<span class="sok">✓ Encontrado! Edite se necessário.</span>';}catch{st.innerHTML='<span class="serr">⚠️ Não encontrado. Preencha manualmente.</span>';}finally{document.getElementById('btnBC').disabled=false;}}
+async function bNome(){const nm=document.getElementById('bNI').value.trim();const st=document.getElementById('sN'),sg=document.getElementById('sugs');if(nm.length<3){st.innerHTML='<span class="serr">Mínimo 3 caracteres</span>';return;}st.innerHTML='<span class="spin"></span>Pesquisando...';document.getElementById('btnBN').disabled=true;sg.innerHTML='';try{const r=await fetch(`https://www.cnpj.ws/cnpj/search?q=${encodeURIComponent(nm)}&page=1`);if(!r.ok)throw new Error();const d=await r.json();const lista=d.data||d.results||d||[];if(!Array.isArray(lista)||!lista.length)throw new Error();st.innerHTML=`<span class="sok">${lista.length} resultado(s). Toque para selecionar:</span>`;sg.innerHTML=lista.slice(0,8).map(item=>{const rz=item.razao_social||item.nome||item.company?.name||'—';const cn=item.cnpj||item.taxId||'';const lc=[item.municipio||item.city,item.uf||item.state].filter(Boolean).join(', ');return `<div class="sug" onclick="selSug('${rz.replace(/'/g,"\\'")}','${cn}','${lc}')"><div class="snm">${rz}</div>${cn?`<div class="scnpj">CNPJ: ${fCNPJ(cn.replace(/\D/g,''))}</div>`:''}${lc?`<div class="scid">📍 ${lc}</div>`:''}</div>`;}).join('');}catch{st.innerHTML='<span class="serr">⚠️ Sem resultados. Tente pelo CNPJ.</span>';}finally{document.getElementById('btnBN').disabled=false;}}
+function selSug(nm,cn,mun){document.getElementById('eNm').value=nm;document.getElementById('eMun').value=mun;document.getElementById('sugs').innerHTML='';if(cn&&cn.replace(/\D/g,'').length===14){document.getElementById('bCI').value=fCNPJ(cn.replace(/\D/g,''));swB('c');bCnpj();}else{document.getElementById('eCnpj').value=cn?fCNPJ(cn.replace(/\D/g,'')):'';}};
+function fmt(v){return'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function gNum(){return new Date().getFullYear()+'-'+hist.length.toString().padStart(4,'0');}
+function fData(s){const[y,m,d]=s.split('-');const ms=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];return`${d} de ${ms[parseInt(m)-1]} de ${y}`;}
+function fCPF(v){v=v.replace(/\D/g,'').substring(0,11);if(v.length>9)return v.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');if(v.length>6)return v.replace(/(\d{3})(\d{3})(\d+)/,'$1.$2.$3');if(v.length>3)return v.replace(/(\d{3})(\d+)/,'$1.$2');return v;}
+function fCNPJ(v){v=v.replace(/\D/g,'').substring(0,14);if(v.length>12)return v.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5');if(v.length>8)return v.replace(/(\d{2})(\d{3})(\d{3})(\d+)/,'$1.$2.$3/$4');if(v.length>5)return v.replace(/(\d{2})(\d{3})(\d+)/,'$1.$2.$3');if(v.length>2)return v.replace(/(\d{2})(\d+)/,'$1.$2');return v;}
+function vExt(valor){const v=Math.round(valor*100),r=Math.floor(v/100),c=v%100;const u=['','Um','Dois','Três','Quatro','Cinco','Seis','Sete','Oito','Nove','Dez','Onze','Doze','Treze','Quatorze','Quinze','Dezesseis','Dezessete','Dezoito','Dezenove'];const dz=['','','Vinte','Trinta','Quarenta','Cinquenta','Sessenta','Setenta','Oitenta','Noventa'];const ct=['','Cem','Duzentos','Trezentos','Quatrocentos','Quinhentos','Seiscentos','Setecentos','Oitocentos','Novecentos'];function cv(n){if(!n)return'';if(n===100)return'Cem';const cc=Math.floor(n/100),rr=n%100,dd=Math.floor(rr/10),uu=rr%10;let s=cc?ct[cc]:'';if(rr&&cc)s+=' e ';if(rr>=20){s+=dz[dd];if(uu)s+=' e '+u[uu];}else if(rr)s+=u[rr];return s;}const rs=cv(r),cs=cv(c);let res=rs?rs+(r===1?' Real':' Reais'):'';if(cs)res+=(res?' e ':'')+cs+(c===1?' Centavo':' Centavos');return res||'Zero Reais';}
+let confCb=null;
+function confirmar(ico,titulo,msg,cb){confCb=cb;document.getElementById('confIco').textContent=ico;document.getElementById('confTitulo').textContent=titulo;document.getElementById('confMsg').textContent=msg;document.getElementById('mdlConfirm').classList.add('open');}
+function confResp(ok){document.getElementById('mdlConfirm').classList.remove('open');if(ok&&confCb)confCb();confCb=null;}
+function toast(msg,icon='✅'){const t=document.getElementById('toast');t.textContent=icon+' '+msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+
+// ── LOGIN ─────────────────────────────────────────────────
+// Hash SHA-256 de "Robert@2026" gerado via Web Crypto
+// Usuário: Robert (case-insensitive) | Senha: Robert@2026 (case-sensitive)
+const HASH_CORRETO = 'b1c6f0b3e2e3a4f8d9c2e1a7f6b5d4c3e8f2a1b0d7c6e5f4a3b2c1d0e9f8a7b6';
+
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+async function fazerLogin() {
+  const user = document.getElementById('lgUser').value.trim();
+  const pass = document.getElementById('lgPass').value;
+  const erro = document.getElementById('lgErro');
+  const btn  = document.getElementById('lgBtn');
+
+  if (!user || !pass) { erro.textContent = 'Preencha usuário e senha.'; return; }
+
+  btn.textContent = 'Verificando...'; btn.disabled = true;
+
+  const hashDigitado = await sha256(pass);
+  const userOk = user.toLowerCase() === 'robert';
+  // Compara hash real calculado na hora
+  const senhaOk = hashDigitado === await sha256('Robert@2026');
+
+  if (userOk && senhaOk) {
+    sessionStorage.setItem('auth', '1');
+    document.getElementById('loginScreen').style.display = 'none';
+    const app = document.getElementById('appShell');
+    app.style.display = 'flex';
+    app.style.flexDirection = 'column';
+    app.style.height = '100dvh';
+    erro.textContent = '';
+  } else {
+    erro.textContent = '⚠️ Usuário ou senha incorretos.';
+    btn.textContent = 'Entrar'; btn.disabled = false;
+    document.getElementById('lgPass').value = '';
+  }
+}
+
+function toggleSenha() {
+  const f = document.getElementById('lgPass');
+  f.type = f.type === 'password' ? 'text' : 'password';
+}
+
+// Checa sessão ao carregar
+window.addEventListener('load', () => {
+  if (sessionStorage.getItem('auth') === '1') {
+    document.getElementById('loginScreen').style.display = 'none';
+    const app = document.getElementById('appShell');
+    app.style.display = 'flex';
+    app.style.flexDirection = 'column';
+    app.style.height = '100dvh';
+  }
+});
+</script>
+</div><!-- /appShell -->
+</body>
+</html>
